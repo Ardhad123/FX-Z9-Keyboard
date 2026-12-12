@@ -1,3 +1,4 @@
+
 name: Build FX Z9 Keyboard APK
 
 on:
@@ -8,11 +9,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,24 +22,20 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          accept-android-sdk-licenses: true
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Install Android packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FX-Z9-Keyboard-debug-apk
+          name: FX-Z9-Keyboard-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
